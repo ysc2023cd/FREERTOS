@@ -11,6 +11,9 @@ uint32_t recv = 0;
 
 osMessageQueueId_t message_queue_handle;
 
+osSemaphoreId_t UserSemaphoreHandle;
+const osSemaphoreAttr_t User_Semaphore_attributes = {.name = "User_Semaphore",};
+
 osThreadId_t UserTaskHandle;
 const osThreadAttr_t User_Task_attributes = {
     .name = "User_Task",
@@ -22,7 +25,7 @@ void user_task(void *pvParameters) {
     while (true) {
         const auto tick = osKernelGetTickCount();
         send++;
-        osMessageQueuePut(message_queue_handle, (void *)&send, 0,0);
+        osSemaphoreRelease(UserSemaphoreHandle);
         osDelayUntil(tick+1);
     }
 }
@@ -36,7 +39,8 @@ const osThreadAttr_t User_Task1_attributes = {
 
 void user_task1(void *pvParameters) {
     while (true) {
-        osMessageQueueGet(message_queue_handle, (void *)&recv, 0,osWaitForever);
+        osSemaphoreAcquire(UserSemaphoreHandle, osWaitForever);
+        recv++;
     }
 }
 
@@ -45,5 +49,5 @@ void user_task_init(void) {
 
     UserTask1Handle = osThreadNew(user_task1, NULL, &User_Task1_attributes);
 
-    message_queue_handle = osMessageQueueNew(20, sizeof(uint32_t), 0);
+    UserSemaphoreHandle = osSemaphoreNew(1, 0, &User_Semaphore_attributes);
 }
