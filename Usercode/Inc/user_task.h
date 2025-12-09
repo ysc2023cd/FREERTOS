@@ -8,7 +8,6 @@
 #ifdef __cplusplus
 extern "C"{
 #endif
-    void user_task(void *pvParameters) ;
     void user_task_init(void) ;
 #ifdef __cplusplus
     }

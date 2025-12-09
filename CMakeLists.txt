@@ -33,8 +33,14 @@ enable_language(C ASM)
 
 # Create an executable object type
 add_executable(${CMAKE_PROJECT_NAME}
-        Usercode/Inc/user_task.h
-        Usercode/Src/user_task.cpp)
+        Usercode/Src/pid.cpp
+        Usercode/Inc/Motor.h
+        Usercode/Src/Motor.cpp
+        Usercode/Inc/pid.h
+        Usercode/Inc/rc.h
+        Usercode/Src/rc.cpp
+        Usercode/Src/callback.cpp
+)
 
 # Add STM32CubeMX generated sources
 add_subdirectory(cmake/stm32cubemx)
@@ -48,6 +54,12 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
         Usercode/Src/user_task.cpp
+        Usercode/Src/Control.cpp
+        Usercode/Src/bmi088.cpp
+        Usercode/Src/imu.cpp
+        Usercode/Src/mahony.cpp
+        Usercode/Src/pid.cpp
+        Usercode/Src/Motor.cpp
 )
 
 # Add include paths
