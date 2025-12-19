@@ -17,7 +17,7 @@ private:
 
     //PID
     PID spid_, ppid_;
-    float target_angle_, fdb_angle_;
+
     float target_speed_, fdb_speed_, feedforward_speed_;
     float feedforward_intensity_, output_intensity_;
 
@@ -26,6 +26,7 @@ private:
     int16_t current_received = 0;
 
 public:
+    float target_angle_, fdb_angle_;
     uint8_t tx_data[8] = {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
     enum CONTROL_METHOD{
         TORQUE,
@@ -46,7 +47,7 @@ public:
     void SetPosition(float target_position, float feedforward_speed = 0, float feedforward_intensity = 0);
     void SetSpeed(float target_speed, float feedforward_intensity = 0);
     void SetIntensity(float intensity);
-    void Handle();
+    int Handle();
 };
 
 #endif //FREERTOS_MOTOR_H

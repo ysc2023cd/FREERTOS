@@ -57,7 +57,7 @@ void Motor::SetIntensity(float intensity) {
     output_intensity_ = intensity;
 }
 
-void Motor::Handle() {
+int Motor::Handle() {
     if (stop_flag==1) {
         output_intensity_ = 0;
         spid_.reset();
@@ -89,7 +89,7 @@ void Motor::Handle() {
             }
         }
     }
-    int16_t intensity = output_intensity_ / 20 * 16384;
+    int16_t intensity = output_intensity_ / 3 * 16384;
     if (intensity > INTENSITY_MAX) {
         intensity = INTENSITY_MAX;
     }
@@ -98,4 +98,5 @@ void Motor::Handle() {
     }
     tx_data[0] = (uint8_t)(intensity >> 8 & 0xFF);
     tx_data[1] = (uint8_t)(intensity);
+    return intensity;
 }

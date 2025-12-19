@@ -22,7 +22,7 @@ Dialog DLL:      TCM.DLL V1.56.4.0
  
 <h2>Project:</h2>
 D:\stm32cubeMx\cubemx\project\FREERTOS\MDK-ARM\FREERTOS.uvprojx
-Project File Date:  12/09/2025
+Project File Date:  12/14/2025
 
 <h2>Output:</h2>
 *** Using Compiler 'V6.19', folder: 'D:\keil6\ARM\ARMCLANG\Bin'
@@ -46,7 +46,7 @@ Build target 'FREERTOS'
 ../Usercode/Inc\Motor.h(26): warning: default member initializer for non-static data member is a C++11 extension [-Wc++11-extensions]
     int16_t current_received = 0;
                              ^
-../Usercode/Inc\Motor.h(29): warning: default member initializer for non-static data member is a C++11 extension [-Wc++11-extensions]
+../Usercode/Inc\Motor.h(30): warning: default member initializer for non-static data member is a C++11 extension [-Wc++11-extensions]
     uint8_t tx_data[8] = {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
                        ^
 ../Usercode/Src/user_task.cpp(13): warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
@@ -79,13 +79,13 @@ const auto flag2 = 1U << 1;
 ../Drivers/STM32F4xx_HAL_Driver/Inc\stm32f4xx_hal_can.h(426): note: expanded from macro 'CAN_FILTER_FIFO0'
 #define CAN_FILTER_FIFO0            (0x00000000U)  /*!< Filter FIFO 0 assignment for filter x */
                                     ^~~~~~~~~~~~~
-../Usercode/Src/user_task.cpp(113): warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+../Usercode/Src/user_task.cpp(153): warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
         const auto tick = osKernelGetTickCount();
               ^
 13 warnings generated.
 compiling user_task.cpp...
 linking...
-Program Size: Code=48200 RO-data=892 RW-data=116 ZI-data=21700  
+Program Size: Code=49472 RO-data=1044 RW-data=116 ZI-data=22044  
 FromELF: creating hex file...
 "FREERTOS\FREERTOS.axf" - 0 Error(s), 13 Warning(s).
 

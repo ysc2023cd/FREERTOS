@@ -68,37 +68,74 @@ CAN_FilterTypeDef filter_config = {
 
 uint8_t rx_data_buf[8];
 uint8_t rx_data[8];
-
-uint8_t tx_data[8] = {0x00,0xC0,0x00,0xD0,0x00,0xD0,0x00,0xD0};
+uint8_t tx_data[8] = {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
 
 uint32_t can_tx_mail_box_;
 
-PID pos_pid(.0f, .0f, 0.0f, 0.0f, 0.0f,0.0f);
-PID spd_pid(1.7f, 0.0f, 0.016f, 0.0f, 10.0f,0.08f);
-Motor pitch_motor(1,Motor::SPEED,pos_pid,spd_pid);
-//Motor yaw_motor(1,Motor::SPEED,pos_pid,spd_pid);
+PID pos_pid_yaw(15.0f, .0f, 1.0f, 0.0f, 40.0f,0.1f);
+PID spd_pid_yaw(0.04f, 0.0f, 0.0f, 0.0f, 3.0f,0.08f);
+// PID pos_pid_yaw(1, 0, 0.1, 0, 100, 0.05);
+// PID spd_pid_yaw(0.04, 0.003, 0.03, 0.177, 0.6, 0.2);
+Motor yaw_motor(1,Motor::SPEED,pos_pid_yaw,spd_pid_yaw);
+
+PID pos_pid_pitch(5 ,0.1, 0.5 ,10, 100, 0.05);
+PID spd_pid_pitch(0.0119, 0, 0.0089, 0, 2.2, 0.2);
+Motor pitch_motor(1,Motor::SPEED,pos_pid_pitch,spd_pid_pitch);
 //电机接收反馈处理
 
-osMessageQueueId_t can_Rx_queue1_handle;
-osMessageQueueAttr_t can_Rx_queue1_attr_ = {.name = "can_Rx_queue1_attr",};
+osMessageQueueId_t can_Rx_queue_yaw;
+osMessageQueueAttr_t can_Rx_queue_yaw_attr_ = {.name = "can_Rx_queue_yaw_attr",};
 
-// osMessageQueueId_t can_Rx_queue2_handle;
-// osMessageQueueAttr_t can_Rx_queue2_attr_ = {.name = "can_Rx_queue2_attr",};
+osMessageQueueId_t can_Rx_queue_pitch;
+osMessageQueueAttr_t can_Rx_queue_pitch_attr_ = {.name = "can_Rx_queue_pitch_attr",};
 
-osThreadId_t CanRxTaskHandle;
-const osThreadAttr_t CANRx_Task_attributes = {
-    .name = "CAN_Rx_Task",
+osThreadId_t CanRxTask1Handle;
+const osThreadAttr_t CANRx_Task1_attributes = {
+    .name = "CAN_Rx_Task1",
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
 
-void canRx_task(void *pvParameters) {
+void canRx_task1(void *pvParameters) {
     while (true) {
-        osMessageQueueGet(can_Rx_queue1_handle, &rx_data_buf,nullptr,osWaitForever);
+        osMessageQueueGet(can_Rx_queue_pitch, &rx_data_buf,nullptr,osWaitForever);
         pitch_motor.canRxMsgCallback(rx_data_buf);
     }
 }
 
+osThreadId_t CanRxTask2Handle;
+const osThreadAttr_t CANRx_Task2_attributes = {
+    .name = "CAN_Rx_Task2",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+
+void canRx_task2(void *pvParameters) {
+    while (true) {
+        osMessageQueueGet(can_Rx_queue_yaw, &rx_data_buf,nullptr,osWaitForever);
+        yaw_motor.canRxMsgCallback(rx_data_buf);
+    }
+}
+
+float feedforwardcal(float current_angle) {
+    float i[11] = {0.525,0.515,0.507,0.41,0.40,0.383,0.335,0.323,0.281,0.206,0.102};
+    float angle[11] = {112,113,118,128,138,143,148,153,158,165,170};
+    float feed_i=0;
+    int index;
+    if (current_angle < angle[0]) {
+        feed_i=i[0] / 3 * 16384;
+        return feed_i;
+    }
+    for (index = 1;index<11;index++) {
+        if (angle[index]>=current_angle&&angle[index-1]<current_angle) {
+            feed_i = (i[index] - i[index-1])/(angle[index] - angle[index-1])*(current_angle - angle[index-1])+i[index-1];
+            break;
+        }
+    }
+    if (current_angle > angle[10]) feed_i = i[10];
+    feed_i = feed_i / 3 * 16384;
+    return feed_i;
+}
 //can发包
 osThreadId_t CanTxTaskHandle;
 const osThreadAttr_t CANTx_Task_attributes = {
@@ -106,15 +143,23 @@ const osThreadAttr_t CANTx_Task_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
-
+HAL_StatusTypeDef status;
 void canTx_task(void *pvParameters) {
-    pitch_motor.SetSpeed(1);
+    yaw_motor.SetPosition(0);
+    pitch_motor.SetPosition(138);
+
+    int16_t pitch_i,yaw_i;
     while (true) {
         const auto tick = osKernelGetTickCount();
+        yaw_i = yaw_motor.Handle();
+        pitch_i = pitch_motor.Handle() + (int16_t)(feedforwardcal(pitch_motor.fdb_angle_));
 
-        pitch_motor.Handle();
-        send++;
-        HAL_CAN_AddTxMessage(&hcan1, &tx_header, pitch_motor.tx_data, &can_tx_mail_box_);
+        tx_data[0] = yaw_motor.tx_data[0];
+        tx_data[1] = yaw_motor.tx_data[1];
+        tx_data[6] = (uint8_t)(pitch_i >> 8 & 0xFF);
+        tx_data[7] = (uint8_t)(pitch_i);
+
+        status=HAL_CAN_AddTxMessage(&hcan1, &tx_header, tx_data, &can_tx_mail_box_);
         osDelayUntil(tick+1);
     }
 }
@@ -122,8 +167,10 @@ void canTx_task(void *pvParameters) {
 void user_task_init(void) {
     IMUTaskHandle = osThreadNew(imu_task, NULL, &IMU_Task_attributes);
 
-    can_Rx_queue1_handle = osMessageQueueNew(8,8,NULL);
-    CanRxTaskHandle = osThreadNew(canRx_task, NULL, &CANRx_Task_attributes);
+    can_Rx_queue_yaw = osMessageQueueNew(8,8,NULL);
+    can_Rx_queue_pitch = osMessageQueueNew(8,8,NULL);
+    CanRxTask1Handle = osThreadNew(canRx_task1, NULL, &CANRx_Task1_attributes);
+    CanRxTask2Handle = osThreadNew(canRx_task2, NULL, &CANRx_Task2_attributes);
 
     CanTxTaskHandle = osThreadNew(canTx_task, NULL, &CANTx_Task_attributes);
 
