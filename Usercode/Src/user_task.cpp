@@ -75,8 +75,8 @@ uint8_t tx_data[8] = {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
 
 uint32_t can_tx_mail_box_;
 
-PID pos_pid_yaw(20.0f, 0.0f, 1.0f, 5.0f, 40.0f,0.1f);
-PID spd_pid_yaw(0.04f, 0.0f, 0.0f, 0.0f, 3.0f,0.08f);
+PID pos_pid_yaw(20.0f, 0.0f, 1.0f, 5.0f, 50.0f,0.1f);
+PID spd_pid_yaw(0.01f, 0.0f, 0.0f, 0.0f, 3.0f,0.08f);
 // PID pos_pid_yaw(1, 0, 0.1, 0, 100, 0.05);
 // PID spd_pid_yaw(0.04, 0.003, 0.03, 0.177, 0.6, 0.2);
 Motor yaw_motor(1,Motor::SPEED,pos_pid_yaw,spd_pid_yaw);
