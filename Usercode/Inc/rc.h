@@ -1,3 +1,4 @@
+// RC.hpp
 #ifndef RC_HPP
 #define RC_HPP
 
@@ -8,10 +9,10 @@
 // 遥控器数据结构
 typedef struct {
     struct {
-        uint16_t ch0;     // 摇杆通道 0
-        uint16_t ch1;     // 摇杆通道 1
-        uint16_t ch2;     // 摇杆通道 2
-        uint16_t ch3;     // 摇杆通道 3
+        float ch0;     // 摇杆通道 0
+        float ch1;     // 摇杆通道 1
+        float ch2;     // 摇杆通道 2
+        float ch3;     // 摇杆通道 3
         uint8_t  s1;      // 开关 S1
         uint8_t  s2;      // 开关 S2
     } rc;
@@ -45,6 +46,7 @@ public:
     uint32_t last_tick_;            // 上次收到数据的时间
 private:
     UART_HandleTypeDef* huart_;     // 串口句柄
+    float linearMapping(int in, int in_min, int in_max, float out_min, float out_max);
 };
 
 #endif //RC_H

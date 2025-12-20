@@ -1,4 +1,7 @@
 #include "user_task.h"
+
+#include <cmath>
+
 #include "cmsis_os2.h"
 #include "imu.h"
 #include "bmi088.h"
@@ -72,13 +75,13 @@ uint8_t tx_data[8] = {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
 
 uint32_t can_tx_mail_box_;
 
-PID pos_pid_yaw(15.0f, .0f, 1.0f, 0.0f, 40.0f,0.1f);
+PID pos_pid_yaw(20.0f, 0.0f, 1.0f, 5.0f, 40.0f,0.1f);
 PID spd_pid_yaw(0.04f, 0.0f, 0.0f, 0.0f, 3.0f,0.08f);
 // PID pos_pid_yaw(1, 0, 0.1, 0, 100, 0.05);
 // PID spd_pid_yaw(0.04, 0.003, 0.03, 0.177, 0.6, 0.2);
 Motor yaw_motor(1,Motor::SPEED,pos_pid_yaw,spd_pid_yaw);
 
-PID pos_pid_pitch(5 ,0.1, 0.5 ,10, 100, 0.05);
+PID pos_pid_pitch(7 ,0.1, 1 ,10, 100, 0.05);
 PID spd_pid_pitch(0.0119, 0, 0.0089, 0, 2.2, 0.2);
 Motor pitch_motor(1,Motor::SPEED,pos_pid_pitch,spd_pid_pitch);
 //电机接收反馈处理
@@ -143,7 +146,7 @@ const osThreadAttr_t CANTx_Task_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityNormal,
 };
-HAL_StatusTypeDef status;
+
 void canTx_task(void *pvParameters) {
     yaw_motor.SetPosition(0);
     pitch_motor.SetPosition(138);
@@ -159,13 +162,40 @@ void canTx_task(void *pvParameters) {
         tx_data[6] = (uint8_t)(pitch_i >> 8 & 0xFF);
         tx_data[7] = (uint8_t)(pitch_i);
 
-        status=HAL_CAN_AddTxMessage(&hcan1, &tx_header, tx_data, &can_tx_mail_box_);
+        HAL_CAN_AddTxMessage(&hcan1, &tx_header, tx_data, &can_tx_mail_box_);
         osDelayUntil(tick+1);
     }
 }
 
+extern RC dji;
+osThreadId_t CtrlTask;
+const osThreadAttr_t Ctrl_Task_attributes = {
+    .name = "Ctrl_Rx_Task",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityNormal,
+};
+
+osSemaphoreId_t Ctrl_Semaphore;
+const osSemaphoreAttr_t Ctrl_Semaphore_attr = {.name = "Ctrl_Semaphore",};
+
+void ctrl_task(void *pvParameters) {
+    while (true) {
+        osSemaphoreAcquire(Ctrl_Semaphore,osWaitForever);
+
+        if (fabs(dji.rc_data_.rc.ch0)>0.5) {
+            yaw_motor.SetPosition(yaw_motor.target_angle_+dji.rc_data_.rc.ch0);
+        }
+
+        if (fabs(dji.rc_data_.rc.ch3)>0.5) {
+            pitch_motor.SetPosition(pitch_motor.target_angle_+dji.rc_data_.rc.ch3);
+        }
+    }
+}
 void user_task_init(void) {
     IMUTaskHandle = osThreadNew(imu_task, NULL, &IMU_Task_attributes);
+
+    Ctrl_Semaphore = osSemaphoreNew(1, 0, &Ctrl_Semaphore_attr);
+    CtrlTask = osThreadNew(ctrl_task, NULL, &Ctrl_Task_attributes);
 
     can_Rx_queue_yaw = osMessageQueueNew(8,8,NULL);
     can_Rx_queue_pitch = osMessageQueueNew(8,8,NULL);

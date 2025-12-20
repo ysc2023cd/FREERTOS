@@ -65,12 +65,12 @@ int Motor::Handle() {
     }else {
         switch (control_method_) {
             case POSITION_SPEED: {
-                // 位置环：计算期望速度（含前馈）
-                FeedforwardIntensityCalc(angle_);
-                target_speed_ = ppid_.calc(target_angle_, fdb_angle_);
-                target_speed_ += feedforward_speed_;  // 前馈速度
-                // 速度环：计算输出
-                output_intensity_ = spid_.calc(target_speed_, fdb_speed_) + feedforward_intensity_;
+                    // 位置环：计算期望速度（含前馈）
+                    FeedforwardIntensityCalc(angle_);
+                    target_speed_ = ppid_.calc(target_angle_, fdb_angle_);
+                    target_speed_ += feedforward_speed_;  // 前馈速度
+                    // 速度环：计算输出
+                    output_intensity_ = spid_.calc(target_speed_, fdb_speed_) + feedforward_intensity_;
                 break;
             }
 

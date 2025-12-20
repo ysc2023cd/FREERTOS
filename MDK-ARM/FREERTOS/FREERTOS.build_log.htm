@@ -22,24 +22,24 @@ Dialog DLL:      TCM.DLL V1.56.4.0
  
 <h2>Project:</h2>
 D:\stm32cubeMx\cubemx\project\FREERTOS\MDK-ARM\FREERTOS.uvprojx
-Project File Date:  12/14/2025
+Project File Date:  12/20/2025
 
 <h2>Output:</h2>
 *** Using Compiler 'V6.19', folder: 'D:\keil6\ARM\ARMCLANG\Bin'
 Build target 'FREERTOS'
-../Usercode/Src/user_task.cpp(3): warning: In file included from...
+../Usercode/Src/user_task.cpp(6): warning: In file included from...
 ../Usercode/Inc\imu.h(9): warning: In file included from...
 ../Usercode/Inc/mahony.h(39): warning: default member initializer for non-static data member is a C++11 extension [-Wc++11-extensions]
     const float _gw_[3] = {0, 0, gravity_accel};  // -g(world)
                         ^
-../Usercode/Src/user_task.cpp(3): warning: In file included from...
+../Usercode/Src/user_task.cpp(6): warning: In file included from...
 ../Usercode/Inc\imu.h(63): warning: default member initializer for non-static data member is a C++11 extension [-Wc++11-extensions]
     float q_[4] = {1, 0, 0, 0};
                 ^
 ../Usercode/Inc\imu.h(70): warning: default member initializer for non-static data member is a C++11 extension [-Wc++11-extensions]
     float R_imu_[3][3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
                        ^
-../Usercode/Src/user_task.cpp(8): warning: In file included from...
+../Usercode/Src/user_task.cpp(11): warning: In file included from...
 ../Usercode/Inc\Motor.h(25): warning: default member initializer for non-static data member is a C++11 extension [-Wc++11-extensions]
     int16_t ecd_received = 0;
                          ^
@@ -49,43 +49,43 @@ Build target 'FREERTOS'
 ../Usercode/Inc\Motor.h(30): warning: default member initializer for non-static data member is a C++11 extension [-Wc++11-extensions]
     uint8_t tx_data[8] = {0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00};
                        ^
-../Usercode/Src/user_task.cpp(13): warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+../Usercode/Src/user_task.cpp(16): warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
 const auto flag1 = 1U << 0;
       ^
-../Usercode/Src/user_task.cpp(14): warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+../Usercode/Src/user_task.cpp(17): warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
 const auto flag2 = 1U << 1;
       ^
-../Usercode/Src/user_task.cpp(36): warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+../Usercode/Src/user_task.cpp(39): warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
         const auto tick = osKernelGetTickCount();
               ^
-../Usercode/Src/user_task.cpp(61): warning: ISO C++ requires field designators to be specified in declaration order; field 'FilterActivation' will be initialized after field 'FilterBank' [-Wreorder-init-list]
+../Usercode/Src/user_task.cpp(64): warning: ISO C++ requires field designators to be specified in declaration order; field 'FilterActivation' will be initialized after field 'FilterBank' [-Wreorder-init-list]
     .FilterBank = 0,
     ^~~~~~~~~~~~~~~
-../Usercode/Src/user_task.cpp(60): note: previous initialization for field 'FilterActivation' is here
+../Usercode/Src/user_task.cpp(63): note: previous initialization for field 'FilterActivation' is here
     .FilterActivation = ENABLE,
                         ^~~~~~
-../Usercode/Src/user_task.cpp(62): warning: ISO C++ requires field designators to be specified in declaration order; field 'FilterBank' will be initialized after field 'FilterFIFOAssignment' [-Wreorder-init-list]
+../Usercode/Src/user_task.cpp(65): warning: ISO C++ requires field designators to be specified in declaration order; field 'FilterBank' will be initialized after field 'FilterFIFOAssignment' [-Wreorder-init-list]
     .FilterFIFOAssignment = CAN_FILTER_FIFO0,
     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-../Usercode/Src/user_task.cpp(61): note: previous initialization for field 'FilterBank' is here
+../Usercode/Src/user_task.cpp(64): note: previous initialization for field 'FilterBank' is here
     .FilterBank = 0,
                   ^
-../Usercode/Src/user_task.cpp(63): warning: ISO C++ requires field designators to be specified in declaration order; field 'FilterFIFOAssignment' will be initialized after field 'FilterIdHigh' [-Wreorder-init-list]
+../Usercode/Src/user_task.cpp(66): warning: ISO C++ requires field designators to be specified in declaration order; field 'FilterFIFOAssignment' will be initialized after field 'FilterIdHigh' [-Wreorder-init-list]
     .FilterIdHigh = 0x0000,
     ^~~~~~~~~~~~~~~~~~~~~~
-../Usercode/Src/user_task.cpp(62): note: previous initialization for field 'FilterFIFOAssignment' is here
+../Usercode/Src/user_task.cpp(65): note: previous initialization for field 'FilterFIFOAssignment' is here
     .FilterFIFOAssignment = CAN_FILTER_FIFO0,
                             ^~~~~~~~~~~~~~~~
 ../Drivers/STM32F4xx_HAL_Driver/Inc\stm32f4xx_hal_can.h(426): note: expanded from macro 'CAN_FILTER_FIFO0'
 #define CAN_FILTER_FIFO0            (0x00000000U)  /*!< Filter FIFO 0 assignment for filter x */
                                     ^~~~~~~~~~~~~
-../Usercode/Src/user_task.cpp(153): warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
+../Usercode/Src/user_task.cpp(156): warning: 'auto' type specifier is a C++11 extension [-Wc++11-extensions]
         const auto tick = osKernelGetTickCount();
               ^
 13 warnings generated.
 compiling user_task.cpp...
 linking...
-Program Size: Code=49472 RO-data=1044 RW-data=116 ZI-data=22044  
+Program Size: Code=54560 RO-data=1128 RW-data=116 ZI-data=22196  
 FromELF: creating hex file...
 "FREERTOS\FREERTOS.axf" - 0 Error(s), 13 Warning(s).
 

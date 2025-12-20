@@ -50,6 +50,8 @@
 
 /* USER CODE BEGIN PV */
 extern CAN_FilterTypeDef filter_config;
+uint8_t recieve_data[32];
+HAL_StatusTypeDef status;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -100,6 +102,7 @@ int main(void)
   MX_CAN1_Init();
   /* USER CODE BEGIN 2 */
   HAL_CAN_ConfigFilter(&hcan1,&filter_config);
+  status = HAL_UARTEx_ReceiveToIdle_DMA(&huart3,recieve_data,32);
   /* USER CODE END 2 */
 
   /* Init scheduler */
