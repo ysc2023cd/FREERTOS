@@ -82,7 +82,7 @@ PID spd_pid_yaw(0.01f, 0.0f, 0.0f, 0.0f, 3.0f,0.08f);
 Motor yaw_motor(1,Motor::SPEED,pos_pid_yaw,spd_pid_yaw);
 
 PID pos_pid_pitch(7 ,0.1, 1 ,10, 100, 0.05);
-PID spd_pid_pitch(0.0119, 0, 0.0089, 0, 2.2, 0.2);
+PID spd_pid_pitch(0.01, 0, 0.0089, 0, 2.2, 0.2);
 Motor pitch_motor(1,Motor::SPEED,pos_pid_pitch,spd_pid_pitch);
 //电机接收反馈处理
 
@@ -187,7 +187,7 @@ void ctrl_task(void *pvParameters) {
         }
 
         if (fabs(dji.rc_data_.rc.ch3)>0.5) {
-            pitch_motor.SetPosition(pitch_motor.target_angle_+dji.rc_data_.rc.ch3);
+            pitch_motor.SetPosition(pitch_motor.target_angle_-dji.rc_data_.rc.ch3);
         }
     }
 }
